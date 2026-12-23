@@ -148,14 +148,108 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
   .paper,.strip{height:240px}
   .desk h2{font-size:28px}
 }
+
+/* ───── 넓은 화면: 양옆에 순서표·대화창, 그 뒤로 겨울 골목 (휴대폰·세로 화면은 그대로) ───── */
+.scene,.path{display:none}
+.titlebox{display:contents}
+body.wide{overflow:hidden;padding:0}
+body.wide .scene{display:block;position:fixed;inset:0;width:100%;height:100%;z-index:0;image-rendering:pixelated}
+body.wide .stage{z-index:1;width:var(--st)}
+body.wide .hud,body.wide .bottombar{display:none}
+body.wide canvas#game{box-shadow:0 0 60px rgba(255,180,100,.16)}
+body.wide .path,body.wide .dialog,body.wide .titlebox,body.wide .doorbox{width:var(--pw);background:rgba(18,12,10,.93);border:3px solid #d9b86a;box-shadow:0 0 0 3px #1E1816,0 0 0 5px #5a3826}
+body.wide.entered .path{display:block;position:absolute;top:5px;right:calc(100% + var(--gap));padding:16px 20px 14px}
+.path .kicker{font-size:12px;color:var(--dim);letter-spacing:.1em}
+.path h2{font-family:'Dokrip',serif;font-weight:400;font-size:34px;line-height:1.3;margin:4px 0 12px}
+.path ol{list-style:none;border-top:1px solid #5a3826;padding-top:10px}
+.path li{display:flex;gap:9px;padding:3px 0;font-size:14px;line-height:1.5;color:#b3a596;word-break:keep-all}
+.path li::before{content:"·";flex:none;width:14px;text-align:center}
+.path li.done{color:#85776a}
+.path li.done::before{content:"✓";color:var(--gold)}
+.path li.now{color:#fff;font-weight:700}
+.path li.now::before{content:"▶";color:#e8604a}
+.path .how{border-top:1px solid #5a3826;margin-top:8px;padding:8px 0 10px;font-size:12px;line-height:1.6;color:#b3a596;word-break:keep-all}
+body.wide .dialog{left:calc(100% + var(--gap));right:auto;top:5px;bottom:auto;min-height:230px;padding:22px 22px 40px}
+body.wide .dialog .txt{font-size:18px;line-height:1.8}
+body.wide .dialog .next{right:20px;bottom:14px;font-size:14px}
+body.wide .choices{flex-direction:column;margin-top:18px}
+body.wide .choice{text-align:left;padding:12px 14px;font-size:16px}
+body.wide .intro{display:block;padding:0;background:rgba(14,10,9,.18)}
+body.wide .intro .card{display:block;width:auto;padding:0;background:none;border:0;box-shadow:none}
+body.wide .titlebox,body.wide .doorbox{position:fixed;top:calc(50vh - var(--sh) / 2 + 5px)}
+body.wide .titlebox{display:block;right:calc(50vw + var(--st) / 2 + var(--gap));padding:28px 16px 30px}
+body.wide .titlebox h1{font-size:clamp(28px,calc(var(--pw) * .125),42px);line-height:1.45;margin-top:10px}
+.titlebox .wbr{display:none}
+body.wide .titlebox .wbr{display:inline}
+body.wide .doorbox{left:calc(50vw + var(--st) / 2 + var(--gap));padding:22px 14px 24px}
+body.wide .doorbtn{width:100%}
+body.wide .doorbtn .door{width:140px;height:196px}
+body.wide .doorlabel{padding:14px 0;width:calc(100% - 12px);font-size:clamp(16px,calc(var(--pw) * .06),20px)}
+body.tight .path .kicker,body.tight .path .how span{display:none}
+/* 얼굴 찍기 — 첫 화면 문 자리. 문은 들어갈 때 나타나 열림 */
+.doorbox{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+.cam{display:none;flex-direction:column;align-items:center;gap:9px}
+body.hascam .cam{display:flex}
+body.hascam .doorbtn .door{display:none}
+body.opening .cam{display:none}
+body.opening .doorbtn .door{display:block}
+.lens{position:relative;width:148px;height:148px;background:#0b0807;border:3px solid #5a3826;outline:2px solid #0e0a09;overflow:hidden}
+.lens>*{position:absolute;inset:0;width:100%;height:100%}
+.lens svg{padding:22px}
+.lens video{object-fit:cover;transform:scaleX(-1);display:none}
+.lens canvas{image-rendering:pixelated;display:none}
+.lens b{display:flex;align-items:center;justify-content:center;font-size:64px;color:#fff;text-shadow:4px 4px 0 #000;pointer-events:none}
+.cam.live .lens,.cam.shot .lens{border-color:#d9b86a}
+.cam.live video,.cam.shot canvas{display:block}
+.cam.live svg,.cam.shot svg{display:none}
+.cam.flash .lens::after{content:"";position:absolute;inset:0;background:#fff;animation:camFlash .45s ease-out forwards}
+@keyframes camFlash{to{opacity:0}}
+.snap{background:#2a1d18;color:var(--ink);border:2px solid #d9b86a;padding:9px 22px;font-size:15px}
+.snap:hover{background:#3a2820}
+.camnote{font-size:12px;line-height:1.6;color:#b3a596;word-break:keep-all;text-align:center;min-height:19px}
+/* 대화창 얼굴 — 왼쪽은 말하는 사람, 오른쪽은 찍은 내 얼굴 */
+.faces{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.faces canvas{display:block;width:72px;height:72px;image-rendering:pixelated;border:2px solid #d9b86a}
+.sp canvas{display:none}
+.dialog.face .sp canvas{display:block}
+.me{display:none;margin-left:auto}
+body.hasface .me{display:block}
+.dialog .faces .who{position:static;display:inline-block;margin-top:6px;word-break:keep-all}
+.dialog .faces .who:empty{display:none}
+.me span{display:block;width:max-content;margin:6px 0 0 auto;padding:4px 10px;border:2px solid #d9b86a;background:#2a1d18;font-size:13px;font-weight:700}
+body.wide .faces canvas{width:92px;height:92px}
+body.wide.tight .faces canvas{width:68px;height:68px}
+body.wide .dialog .faces .who,body.wide .me span{font-size:14px}
+@media (max-height:640px){
+  body.wide .path{padding:14px 18px} .path li{padding:2px 0;font-size:13px} .path h2{font-size:28px;margin-bottom:8px}
+  body.wide .dialog .txt{font-size:16px}
+}
 </style>
 </head>
 <body>
+<canvas class="scene" id="scene" aria-hidden="true"></canvas>
 
 <div class="intro" id="intro">
   <div class="card">
-    <div class="kicker">우리들의 순간</div>
-    <h1>잊고 싶은 기억이 있나요?</h1>
+    <div class="titlebox">
+      <div class="kicker">우리들의 순간</div>
+      <h1>잊고 싶은 <br class="wbr">기억이 있나요?</h1>
+    </div>
+    <div class="doorbox">
+    <div class="cam" id="cam">
+      <div class="lens" id="lens">
+        <svg viewBox="0 0 32 32" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#5a3826" d="M4 10h24v15H4zM11 7h10v3H11z"/><path fill="#d9b86a" d="M4 10h24v1H4zM11 7h10v1H11zM4 24h24v1H4z"/>
+          <path fill="#1b1310" d="M12 12h8v1h1v1h1v7h-1v1h-1v1h-8v-1h-1v-1h-1v-7h1v-1h1z"/><path fill="#5f7f9a" d="M13 14h6v1h1v5h-1v1h-6v-1h-1v-5h1z"/><path fill="#dfeef5" d="M13 15h2v2h-2z"/>
+          <path fill="#ffe2a0" d="M24 12h2v2h-2z"/><path fill="#b04a35" d="M6 12h3v2H6z"/>
+        </svg>
+        <video id="camVideo" playsinline muted></video>
+        <canvas id="camShot" width="56" height="56" role="img" aria-label="찍은 얼굴"></canvas>
+        <b id="camCount" aria-live="assertive"></b>
+      </div>
+      <button class="snap" id="snap" type="button">얼굴 찍기</button>
+      <div class="camnote" id="camNote" aria-live="polite"></div>
+    </div>
     <button class="doorbtn" id="enter" type="button" aria-label="문 열고 들어가기">
       <svg viewBox="0 0 120 168" class="door" aria-hidden="true">
         <rect x="0" y="0" width="120" height="168" fill="#2c2f32"/>
@@ -179,6 +273,7 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
       </svg>
       <span class="doorlabel">▶ 문 열고 들어가기</span>
     </button>
+    </div>
   </div>
 </div>
 </div>
@@ -186,7 +281,14 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
 <div class="stage" id="stage">
   <canvas id="game" width="816" height="912" aria-label="낭만젊음사랑 매장을 옮긴 픽셀 방"></canvas>
   <div class="hud"><span class="left"><span><i class="long" style="font-style:normal">낭만젊음사랑 · </i>망각편지</span></span><span id="met"></span></div>
-  <div class="dialog" id="dialog" aria-live="polite"><div class="who" id="who"></div><div class="txt" id="txt"></div><div class="choices" id="choices"></div><div class="next">▼</div></div>
+  <div class="dialog" id="dialog" aria-live="polite"><div class="faces"><div class="sp"><canvas id="spFace" width="56" height="56" aria-hidden="true"></canvas><div class="who" id="who"></div></div><div class="me" aria-hidden="true"><canvas id="meFace" width="56" height="56"></canvas><span>나</span></div></div><div class="txt" id="txt"></div><div class="choices" id="choices"></div><div class="next">▼</div></div>
+  <aside class="path" aria-label="둘러보는 순서">
+    <div class="kicker">우리들의 순간</div>
+    <h2>망각편지</h2>
+    <ol id="pathList"></ol>
+    <div class="how">방향키로 걷고, 스페이스로 말을 겁니다.<span><br>가고 싶은 곳이나 사람을 눌러도 됩니다.</span></div>
+    <button class="homebtn" id="home2" type="button">↺ 처음으로</button>
+  </aside>
 </div>
 <div class="bottombar"><button class="homebtn" id="home" type="button">↺ 처음으로</button><div class="help" id="help">방향키·WASD로 걷고, 스페이스로 말을 겁니다 · 휴대폰은 가고 싶은 곳이나 사람을 누르세요</div></div>
 
@@ -501,7 +603,7 @@ function showChoices(){
     choicesEl.appendChild(b);
   });
   const h = document.createElement('div'); h.className = 'chint';
-  h.textContent = '버튼을 눌러 골라 주세요 · 키보드는 ← → 로 고르고 Enter';
+  h.textContent = `버튼을 눌러 골라 주세요 · 키보드는 ${document.body.classList.contains('wide') ? '↑ ↓' : '← →'} 로 고르고 Enter`;
   choicesEl.appendChild(h);
 }
 function moveChoice(d){
@@ -516,13 +618,28 @@ function pick(i){
   queue = []; onDone = null;
   opts.onChoose(i);
 }
+const spFace = document.getElementById('spFace');
+function showSpeaker(name){   // 말하는 사람 얼굴 — 방 안 캐릭터 그림을 크게 (해설일 땐 숨김)
+  const n = npcs.find(m => m.name === name);
+  dlg.classList.toggle('face', !!n);
+  if (!n) return;
+  const c = spFace.getContext('2d'), keep = g;
+  c.setTransform(1,0,0,1,0,0); c.fillStyle = '#6b4530'; c.fillRect(0,0,56,56);
+  c.setTransform(4,0,0,4,-4,36); g = c;
+  drawPerson(0, 0, n.c, 'down', 0);
+  if (n.glasses) [5, 8.5].forEach(x => {   // 크게 볼 땐 안경테를 가늘게
+    r(x, -2, 2.5, .5, '#22150f'); r(x, .5, 2.5, .5, '#22150f'); r(x, -2, .5, 3, '#22150f'); r(x+2, -2, .5, 3, '#22150f');
+    r(7.5, -1, 1, .5, '#22150f');
+  });
+  g = keep;
+}
 function nextLine(force){
   if (typing){ clearInterval(typing); typing = null; txt.textContent = full; readyAt = performance.now() + READ_GUARD_MS; if (pending) showChoices(); return; }
   if (choice) return;   // 선택지는 버튼·Enter로만 고름
   if (force !== true && performance.now() < readyAt) return;   // 방금 다 나온 줄은 바로 못 넘김
   if (!queue.length){ dlg.classList.remove('on'); const f = onDone; onDone = null; f && f(); return; }
   const [name, line, opts] = queue.shift();
-  who.textContent = name || ''; full = line; txt.textContent = ''; pending = opts || null;
+  who.textContent = name || ''; showSpeaker(name); full = line; txt.textContent = ''; pending = opts || null;
   let i = 0;
   typing = setInterval(() => {
     i++; txt.textContent = full.slice(0,i);
@@ -582,7 +699,16 @@ function talkNpc(n){
     say([[n.name, `반가워요. 먼저 ${cur.place} 쪽으로 가 보세요.`]]);
   }
 }
-function updateHud(){ document.getElementById('met').textContent = FREE ? '확인 모드 · 순서 없이 대화' : `다음 · ${STEPS[state.step].text}`; }
+const PATH = ['입구 직원과 인사하기', '바에서 주문하기', '대표와 이야기', '망각편지 쓰기', '창가 손님과 이야기', '트리 옆 손님과 이야기', '대표에게 다시 가기'];
+const pathList = document.getElementById('pathList');
+PATH.forEach(t => { const li = document.createElement('li'); li.textContent = t; pathList.appendChild(li); });
+function updatePath(){
+  [...pathList.children].forEach((li, i) => {
+    li.className = i < state.step ? 'done' : i === state.step && !FREE ? 'now' : '';
+    if (li.className === 'now') li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+  });
+}
+function updateHud(){ updatePath(); document.getElementById('met').textContent = FREE ? '확인 모드 · 순서 없이 대화' : `다음 · ${STEPS[state.step].text}`; }
 updateHud();
 
 /* ───────── 입력 ───────── */
@@ -592,7 +718,7 @@ const writerOpen = () => document.getElementById('writer').classList.contains('o
 const introOpen = () => document.getElementById('intro').style.display !== 'none';
 addEventListener('keydown', e => {
   if (writerOpen()){ if (e.key === 'Escape') closeWriter(); return; }
-  if (introOpen()){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDoor(); } return; }
+  if (introOpen()){ if (e.target.id === 'snap') return; if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDoor(); } return; }
   if (choice){
     const d0 = KEYMAP[e.code];
     if (d0){ e.preventDefault(); moveChoice(d0 === 'left' || d0 === 'up' ? -1 : 1); return; }
@@ -1098,10 +1224,133 @@ function render(time){
   }
 }
 
+/* ───────── 넓은 화면 양옆 풍경 ─────────
+   왼쪽 = 가게 앞 거리(2층 창과 흰 현수막), 오른쪽 = 맞은편 겨울 골목. 방과 같은 픽셀 크기로 그림. */
+const scv = document.getElementById('scene'), sctx = scv.getContext('2d');
+const sbg = document.createElement('canvas'), sbctx = sbg.getContext('2d');
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+let SC = null, sceneAt = 0;
+const drift = Array.from({length:150}, (_, i) => ({ x:hash(i,3), y:hash(i,7), v:5+hash(i,11)*9, d:hash(i,13)*6, big:hash(i,17) > .8 }));
+function layoutWide(){
+  const vw = innerWidth, vh = innerHeight;
+  const st = Math.floor(Math.min(816, (vh - 40) * 816 / 912)), side = (vw - st) / 2;
+  const wide = vw >= 1080 && vh >= 540 && side >= 236;
+  document.body.classList.toggle('wide', wide);
+  if (!wide){ SC = null; return; }
+  const pw = Math.floor(Math.min(350, side - 44)), css = document.body.style;
+  document.body.classList.toggle('tight', vh < 660 || pw < 280);   // 좁은 화면에선 순서표를 줄여 현수막이 보이게
+  css.setProperty('--st', st + 'px'); css.setProperty('--sh', st * 912 / 816 + 'px');
+  css.setProperty('--pw', pw + 'px'); css.setProperty('--gap', Math.floor((Math.min(side, 440) - pw) / 2) + 'px');
+  const k = st / LW, w = Math.ceil(vw / k), h = Math.ceil(vh / k);
+  scv.width = sbg.width = w * Z; scv.height = sbg.height = h * Z;
+  scv.style.width = w * k + 'px'; scv.style.height = h * k + 'px';
+  SC = { w, h, L: Math.floor(side / k), R: Math.ceil((side + st) / k) };
+  drawSceneStatic(); sceneAt = 0;
+}
+function drawSceneStatic(){
+  const { w, h, L, R } = SC, G = h - 26;   // G = 땅이 시작되는 높이
+  g = sbctx; g.setTransform(Z,0,0,Z,0,0); g.imageSmoothingEnabled = false;
+  ['#0d1120','#10152a','#141a31','#192038','#20263f','#282c46'].forEach((c, i, a) => r(0, Math.floor(G*i/a.length), w, Math.ceil(G/a.length)+1, c));
+  for (let i=0;i<w/4;i++) r(Math.floor(hash(i,21)*w), Math.floor(hash(i,22)*G*.55), 1, 1, hash(i,23) > .7 ? '#c9cfe4' : '#5d6688');
+  // 먼 건물
+  for (let x=-6, i=0; x<w; i++){
+    const bw = 18 + Math.floor(hash(i,31)*20), bh = 55 + Math.floor(hash(i,32)*60);
+    r(x, G-bh, bw, bh, i%2 ? '#1a1f35' : '#161b2f'); r(x, G-bh, bw, 1, '#6f7996');
+    for (let yy=G-bh+6; yy<G-8; yy+=8) for (let xx=x+4; xx<x+bw-4; xx+=6)
+      r(xx, yy, 3, 4, hash(xx,yy) > .8 ? '#c99a55' : '#232a44');
+    x += bw + 2;
+  }
+  // 눈 쌓인 인도와 길
+  r(0, G, w, 26, '#7c86a2'); r(0, G, w, 2, '#c3cbdd'); r(0, G+10, w, 2, '#565f7c'); r(0, G+12, w, 14, '#333a54');
+  for (let i=0;i<w/3;i++) r(Math.floor(hash(i,41)*w), G+3+Math.floor(hash(i,42)*6), 2+Math.floor(hash(i,43)*4), 1, hash(i,44) > .5 ? '#a9b3ca' : '#69738f');
+  for (let x=4; x<w; x+=22) r(x, G+18, 11, 1, '#7c86a2');
+  // ── 왼쪽: 가게 건물 ──
+  const bw = Math.min(146, L-12), bx = L - bw - 4, top = G - 132;
+  r(bx, top, bw, 132, '#8d7a66');
+  for (let y=top+2; y<G; y+=4){ r(bx, y+3, bw, 1, '#75634f'); for (let x=bx+((y>>2)%2?0:3); x<bx+bw; x+=6) r(x, y, 1, 3, '#7b6955'); }
+  r(bx, top, bw, 132, 'rgba(20,18,44,.42)');
+  r(bx-2, top-3, bw+4, 4, '#4c4552'); r(bx-2, top-5, bw+4, 2, '#dfe5f0');
+  // 3층 불 꺼진 창
+  const n = 3, ww = Math.floor((bw - 8) / n);
+  for (let i=0;i<n;i++){ r(bx+4+i*ww, top+8, ww-3, 20, '#39394b'); r(bx+5+i*ww, top+9, ww-5, 18, '#181b2b'); }
+  // 흰 현수막
+  r(bx+4, top+35, bw-10, 27, '#d9d6d2'); r(bx+4, top+35, bw-10, 1, '#f5f2ec'); r(bx+4, top+61, bw-10, 1, '#a5a09f');
+  g.fillStyle = '#1b1615'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = `${Math.min(19, bw/7.6)}px Dokrip, serif`; g.fillText('낭만 젊음 사랑', bx + bw/2 - 1, top + 49);
+  // 2층 창 — 안에 불이 켜져 있고 창가마다 스탠드
+  r(bx+2, top+65, bw-6, 38, '#cfcac4');
+  for (let i=0;i<n;i++){
+    const x = bx+4+i*ww, q = ww-3;
+    r(x, top+67, q, 32, '#8a4f2a'); r(x, top+67, q, 10, '#a8652f'); r(x, top+91, q, 8, '#5a3320');
+    const m = x + Math.floor(q/2);
+    r(m-5, top+71, 10, 2, '#ffdf9a'); r(m, top+67, 1, 4, '#3a2217'); r(m-3, top+73, 6, 1, '#fff1c9');
+    r(x+5, top+90, 5, 1, '#2a1a14'); r(x+7, top+84, 1, 6, '#2a1a14'); r(x+7, top+83, 6, 1, '#2a1a14'); r(x+11, top+84, 4, 2, '#ffe9b0');
+    if (i !== 1){ r(m+5, top+83, 6, 6, '#241712'); r(m+3, top+89, 10, 10, i ? '#4a2a24' : '#2b2b3b'); }
+  }
+  r(bx+2, top+101, bw-6, 2, '#eef2f8');
+  // 1층 — 문 닫은 가게와 계단 입구
+  r(bx, top+106, bw, 26, '#2b2438'); r(bx, top+106, bw, 9, '#3f3158');
+  for (let y=top+118; y<G-2; y+=3) r(bx+4, y, bw-38, 2, '#4b4a5c');
+  r(bx+bw-29, top+110, 24, 22, '#17120f'); r(bx+bw-27, top+112, 20, 20, '#c98a4a');
+  for (let i=0;i<5;i++) r(bx+bw-27+i*3, G-3-i*3, 20-i*3, 3, i%2 ? '#8a5a34' : '#a56d3e');
+  // ── 오른쪽: 맞은편 골목 ──
+  const X = R + 6, rw = w - X;
+  const house = (x, wd, ht, wall, seed) => {
+    const y = G - ht;
+    r(x, y, wd, ht, wall); for (let yy=y+4; yy<G; yy+=5) r(x, yy, wd, 1, 'rgba(0,0,0,.16)');
+    r(x-2, y-3, wd+4, 3, '#3a3444'); r(x-2, y-6, wd+4, 3, '#dfe5f0'); r(x+3, y-3, 2, 2, '#dfe5f0'); r(x+wd-8, y-3, 3, 1, '#dfe5f0');
+    for (let yy=y+9, f=0; yy<G-30; yy+=22, f++) for (let xx=x+7; xx<x+wd-14; xx+=20){
+      const on = hash(xx-x+seed, f) > .45;
+      r(xx-1, yy-1, 13, 14, '#241d26'); r(xx, yy, 11, 12, on ? '#e0a855' : '#262b42'); r(xx+5, yy, 1, 12, '#241d26'); r(xx, yy+5, 11, 1, '#241d26');
+      if (on) r(xx, yy, 11, 2, '#f4cf86'); r(xx-1, yy+13, 13, 1, '#dfe5f0');
+    }
+  };
+  house(X+2, 66, 92, '#54393a', 5);
+  // 불 켜진 작은 책방
+  r(X+8, G-24, 54, 24, '#2a1c18'); r(X+11, G-21, 32, 17, '#e6b264'); r(X+47, G-21, 11, 21, '#8f5a34'); r(X+49, G-19, 7, 9, '#f0c678');
+  for (let i=0;i<9;i++) r(X+13+i*3, G-13+(i%3), 2, 8-(i%3), ['#913E2E','#3f6fb5','#4f6b45','#6b3b22'][i%4]);
+  r(X+11, G-5, 32, 1, '#6b4530');
+  for (let i=0;i<9;i++) r(X+8+i*6, G-28, 6, 4, i%2 ? '#d9d2c4' : '#913E2E');
+  r(X+7, G-29, 56, 1, '#eef2f8');
+  for (let x=X+76, i=0; x<w; x+=64, i++) house(x, 56, 72 + (i%2)*28, i%2 ? '#4a4350' : '#4b4238', 11+i*7);
+  // 전봇대와 전깃줄
+  const pole = X + 71;
+  r(pole, G-134, 3, 134, '#29242c'); r(pole+2, G-134, 1, 134, '#403a45'); r(pole-9, G-126, 21, 2, '#29242c'); r(pole-9, G-127, 21, 1, '#dfe5f0');
+  [-8, 0, 9].forEach((o, i) => { for (let x=R; x<w; x++){ const t = (x-pole)/80; r(x, Math.round(G-124+i*4 + 9*Math.abs(t)*(1.7-Math.min(1.7,Math.abs(t)))), 1, 1, '#0c0f1c'); } });
+  // 눈사람
+  const sx = X + 84;
+  g.fillStyle = '#e8edf6'; g.beginPath(); g.arc(sx, G+1, 7, 0, 7); g.fill(); g.beginPath(); g.arc(sx, G-9, 5, 0, 7); g.fill();
+  r(sx-5, G-6, 10, 2, '#a8402f'); r(sx+2, G-5, 2, 5, '#a8402f'); r(sx-2, G-11, 1, 1, '#1b1615'); r(sx+1, G-11, 1, 1, '#1b1615'); r(sx-1, G-9, 3, 1, '#d98a3a');
+  r(sx-4, G-15, 8, 2, '#3a2a26'); r(sx-3, G-19, 6, 4, '#3a2a26');
+  SC.lamps = [];
+  const lamp = x => { r(x, G-62, 2, 64, '#17151d'); r(x-3, G-64, 8, 2, '#17151d'); r(x-2, G-62, 6, 6, '#ffe2a0'); r(x-3, G-65, 8, 1, '#dfe5f0'); r(x-2, G+1, 6, 2, '#17151d'); SC.lamps.push([x+1, G-58]); };
+  if (bx > 16) lamp(bx - 12);
+  lamp(X + 104 < w - 6 ? X + 104 : w - 9);
+  g.setTransform(1,0,0,1,0,0);
+}
+function renderScene(time){
+  if (!SC || time - sceneAt < 1/24) return;
+  sceneAt = time;
+  const { w, h } = SC, t = calm.matches ? 0 : time;
+  sctx.setTransform(1,0,0,1,0,0); sctx.drawImage(sbg, 0, 0);
+  g = sctx; g.setTransform(Z,0,0,Z,0,0);
+  SC.lamps.forEach(([x, y], i) => {
+    const gr = g.createRadialGradient(x, y, 2, x, y, 46);
+    gr.addColorStop(0, `rgba(255,205,125,${.42 + Math.sin(t*1.3 + i*2)*.03})`); gr.addColorStop(1, 'rgba(255,190,110,0)');
+    g.fillStyle = gr; g.fillRect(x-46, y-46, 92, 92);
+  });
+  // 날씨에 맞춰: 눈 오는 날은 펑펑, 비 오는 날은 비, 그 밖엔 몇 송이만
+  if (WEATHER.kind === 'rain') drift.forEach(f => { const y = (f.y*h + t*f.v*16) % h; r(Math.round((f.x*w - y*.2 + w) % w), Math.round(y), 1, 4, 'rgba(170,200,230,.45)'); });
+  else drift.slice(0, WEATHER.kind === 'snow' ? 150 : 34).forEach(f => {
+    const q = f.big ? 2 : 1; r(Math.round((f.x*w + Math.sin(t*.6 + f.d)*5 + w) % w), Math.round((f.y*h + t*f.v) % h), q, q, 'rgba(240,244,252,.8)');
+  });
+}
+addEventListener('resize', layoutWide);
+
 let last = performance.now();
 function loop(now){
   const dt = Math.min(.05, (now-last)/1000); last = now;
-  update(dt); render(now/1000);
+  update(dt); render(now/1000); renderScene(now/1000);
   requestAnimationFrame(loop);
 }
 
@@ -1298,24 +1547,71 @@ document.getElementById('shred').onclick = () => {
   }, DUR + 500);
 };
 
+/* ───────── 얼굴 찍기 ─────────
+   사진은 이 화면의 캔버스에만 그림. 저장도 전송도 하지 않고, 새로 불러오면 사라짐. */
+const cam = document.getElementById('cam'), camVideo = document.getElementById('camVideo'), camShot = document.getElementById('camShot');
+const camCount = document.getElementById('camCount'), camNote = document.getElementById('camNote'), snap = document.getElementById('snap');
+const CAM_NOTE = '사진은 이 화면에만 쓰이고 저장되지 않아요.';
+let camStream = null, camBusy = false, hasFace = false;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) document.body.classList.add('hascam');   // 카메라를 못 쓰는 곳에선 원래 문 그림
+camNote.textContent = CAM_NOTE;
+function stopCam(){
+  if (camStream) camStream.getTracks().forEach(t => t.stop());
+  camStream = null; camVideo.srcObject = null; cam.classList.remove('live'); camCount.textContent = '';
+}
+function takeFace(){
+  const vw = camVideo.videoWidth, vh = camVideo.videoHeight, q = Math.min(vw, vh) * .86;   // 가운데를 조금 당겨서
+  const c = camShot.getContext('2d', { willReadFrequently: true }), n = camShot.width;
+  c.setTransform(-1,0,0,1,n,0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(camVideo, (vw-q)/2, (vh-q)/2, q, q, 0, 0, n, n); c.setTransform(1,0,0,1,0,0);
+  const im = c.getImageData(0,0,n,n), d = im.data;   // 방 그림과 어울리게 색 수를 줄임
+  for (let i=0;i<d.length;i+=4) for (let k=0;k<3;k++) d[i+k] = Math.round(d[i+k] / 17) * 17;
+  c.putImageData(im, 0, 0);
+  document.getElementById('meFace').getContext('2d').drawImage(camShot, 0, 0);
+  hasFace = true; document.body.classList.add('hasface');
+}
+const wait = ms => new Promise(ok => setTimeout(ok, ms));
+snap.onclick = async () => {
+  if (camBusy || opening) return; camBusy = true;
+  try {
+    if (!camStream){
+      camNote.textContent = '카메라를 켜는 중이에요.';
+      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
+      if (opening){ st.getTracks().forEach(t => t.stop()); return; }
+      camStream = st; camVideo.srcObject = st; await camVideo.play();
+      cam.classList.remove('shot', 'flash'); cam.classList.add('live');
+      snap.textContent = '찍기'; camNote.textContent = CAM_NOTE;
+      return;
+    }
+    for (const n of [3,2,1]){ camCount.textContent = n; await wait(800); if (!camStream) return; }
+    takeFace(); stopCam();
+    cam.classList.add('shot', 'flash'); snap.textContent = '다시 찍기'; snap.blur();
+  } catch (e) {
+    stopCam(); if (hasFace) cam.classList.add('shot');
+    snap.textContent = '다시 시도';
+    camNote.textContent = '카메라를 켤 수 없어요. 그냥 들어가셔도 됩니다.';
+  } finally { camBusy = false; }
+};
+
 /* ───────── 시작 ───────── */
 function enter(){
   const intro = document.getElementById('intro');
   if (intro.style.display === 'none') return;
-  intro.style.display = 'none';
+  intro.style.display = 'none'; document.body.classList.add('entered');
   if (FREE) say([[null, '(확인 모드) 순서 상관없이 아무에게나 말을 걸 수 있어요.']]);
   else say(LINES.intro, greet);
 }
 let opening = false;
 function openDoor(){
   if (opening) return; opening = true;
+  stopCam(); document.body.classList.add('opening');
   document.getElementById('enter').classList.add('open');
   document.getElementById('intro').classList.add('leaving');
   setTimeout(enter, 1350);
 }
 document.getElementById('enter').onclick = openDoor;
 // 처음 화면으로 — 진행은 저장하지 않으니 새로 불러오면 처음부터
-document.getElementById('home').onclick = () => { location.reload(); };
+document.getElementById('home').onclick = document.getElementById('home2').onclick = () => { location.reload(); };
 
 // 한동안 아무 움직임이 없으면 첫 화면으로 — 매장 기기에서 다음 손님이 처음부터 시작하도록
 const IDLE_MS = 1 * 60 * 1000;          // 돌아다니는 중: 1분
@@ -1324,13 +1620,13 @@ let lastAct = Date.now();
 ['pointerdown','pointermove','keydown','touchstart','wheel','input'].forEach(ev =>
   addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => {
-  if (introOpen() || busy) { lastAct = Date.now(); return; }
+  if ((introOpen() && !hasFace && !camStream) || busy) { lastAct = Date.now(); return; }
   const limit = writer.classList.contains('on') ? IDLE_WRITING_MS : IDLE_MS;
   if (Date.now() - lastAct > limit) location.reload();
 }, 5000);
 
 Promise.all([document.fonts.load('10px Dokrip'), document.fonts.load('16px Galmuri11')]).catch(()=>{}).finally(() => {
-  drawStatic();
+  drawStatic(); layoutWide();
   requestAnimationFrame(loop);
 });
 })();
