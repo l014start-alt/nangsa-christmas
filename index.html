@@ -1571,26 +1571,35 @@ function takeFace(){
   hasFace = true; document.body.classList.add('hasface');
 }
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
-snap.onclick = async () => {
-  if (camBusy || opening) return; camBusy = true;
+async function startCam(){   // 첫 화면이 뜨면 바로 켜고, 문을 열고 들어가면 끔
+  if (camBusy || camStream || opening) return; camBusy = true;
+  snap.textContent = '얼굴 찍기'; camNote.textContent = '카메라를 켜는 중이에요. 사용을 허용해 주세요.';
   try {
-    if (!camStream){
-      camNote.textContent = '카메라를 켜는 중이에요.';
-      const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
-      if (opening){ st.getTracks().forEach(t => t.stop()); return; }
-      camStream = st; camVideo.srcObject = st; await camVideo.play();
-      cam.classList.remove('shot', 'flash'); cam.classList.add('live');
-      snap.textContent = '찍기'; camNote.textContent = CAM_NOTE;
-      return;
-    }
-    for (const n of [3,2,1]){ camCount.textContent = n; await wait(800); if (!camStream) return; }
-    takeFace(); stopCam();
-    cam.classList.add('shot', 'flash'); snap.textContent = '다시 찍기'; snap.blur();
-  } catch (e) {
-    stopCam(); if (hasFace) cam.classList.add('shot');
-    snap.textContent = '다시 시도';
-    camNote.textContent = '카메라를 켤 수 없어요. 그냥 들어가셔도 됩니다.';
-  } finally { camBusy = false; }
+    const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
+    if (opening){ st.getTracks().forEach(t => t.stop()); return; }
+    camStream = st; camVideo.srcObject = st;
+    st.getTracks().forEach(t => t.addEventListener('ended', () => { if (camStream === st) camFail(); }));   // 도중에 카메라가 빠졌을 때
+    await camVideo.play();
+    if (!camStream) return;
+    cam.classList.remove('shot', 'flash'); cam.classList.add('live'); camNote.textContent = CAM_NOTE;
+  } catch (e) { if (!opening) camFail(); } finally { camBusy = false; }
+}
+function camFail(){
+  stopCam(); if (hasFace) cam.classList.add('shot');
+  snap.textContent = '카메라 켜기';
+  camNote.textContent = '카메라를 켤 수 없어요. 그냥 들어가셔도 됩니다.';
+}
+snap.onclick = async () => {
+  if (camBusy || opening) return;
+  if (!camStream) return startCam();
+  if (cam.classList.contains('shot')){   // 다시 찍기 — 켜져 있는 화면으로 바로 돌아감
+    cam.classList.remove('shot', 'flash'); cam.classList.add('live'); snap.textContent = '얼굴 찍기'; return;
+  }
+  camBusy = true;
+  for (const n of [3,2,1]){ camCount.textContent = n; await wait(800); if (!camStream){ camBusy = false; return; } }
+  camCount.textContent = ''; takeFace();
+  cam.classList.remove('live'); cam.classList.add('shot', 'flash'); snap.textContent = '다시 찍기'; snap.blur();
+  camBusy = false;
 };
 
 /* ───────── 시작 ───────── */
@@ -1610,6 +1619,7 @@ function openDoor(){
   setTimeout(enter, 1350);
 }
 document.getElementById('enter').onclick = openDoor;
+if (document.body.classList.contains('hascam')) startCam();
 // 처음 화면으로 — 진행은 저장하지 않으니 새로 불러오면 처음부터
 document.getElementById('home').onclick = document.getElementById('home2').onclick = () => { location.reload(); };
 
@@ -1620,7 +1630,7 @@ let lastAct = Date.now();
 ['pointerdown','pointermove','keydown','touchstart','wheel','input'].forEach(ev =>
   addEventListener(ev, () => { lastAct = Date.now(); }, { passive: true, capture: true }));
 setInterval(() => {
-  if ((introOpen() && !hasFace && !camStream) || busy) { lastAct = Date.now(); return; }
+  if ((introOpen() && !hasFace) || busy) { lastAct = Date.now(); return; }
   const limit = writer.classList.contains('on') ? IDLE_WRITING_MS : IDLE_MS;
   if (Date.now() - lastAct > limit) location.reload();
 }, 5000);
