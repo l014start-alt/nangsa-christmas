@@ -61,6 +61,8 @@ canvas#game{display:block;width:100%;height:auto;image-rendering:pixelated;image
 .intro .steps{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;width:100%}
 .intro .steps div{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink);background:rgba(145,62,46,.18);border:1px solid #5a3826;padding:5px 8px;white-space:nowrap}
 .intro .steps b{flex:none;width:17px;height:17px;line-height:17px;text-align:center;background:var(--burgundy);color:#fff;font-size:11px;border:1px solid #d9b86a}
+.doorbox .doorbtn{width:100%}
+.doorbox .doorlabel{padding:14px 0;width:calc(100% - 12px);text-align:center}
 .doorbtn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;padding:4px;cursor:pointer;font:inherit}
 .doorbtn .door{width:120px;height:168px;display:block;filter:drop-shadow(0 8px 0 #0e0a09) drop-shadow(0 14px 18px rgba(0,0,0,.6))}
 .doorbtn .panel{transform-box:fill-box;transform-origin:left center;transition:transform 1.1s cubic-bezier(.45,0,.25,1)}
@@ -188,15 +190,15 @@ body.wide .doorlabel{padding:14px 0;width:calc(100% - 12px);font-size:clamp(16px
 body.tight .path .kicker,body.tight .path .how span{display:none}
 /* 얼굴 찍기 — 첫 화면 문 자리. 문은 들어갈 때 나타나 열림 */
 .doorbox{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
-.cam{display:none;flex-direction:column;align-items:center;gap:9px}
+.cam{display:none;flex-direction:column;align-items:center;gap:9px;width:100%}
 body.hascam .cam{display:flex}
 body.hascam .doorbtn .door{display:none}
 body.opening .cam{display:none}
 body.opening .doorbtn .door{display:block}
-.lens{position:relative;width:min(210px,30vh);height:min(210px,30vh);background:#0b0807;border:3px solid #5a3826;outline:2px solid #0e0a09;overflow:hidden}
+.lens{position:relative;width:min(210px,28vh);height:min(210px,28vh);background:#0b0807;border:3px solid #5a3826;outline:2px solid #0e0a09;overflow:hidden}
 .lens>*{position:absolute;inset:0;width:100%;height:100%}
 .lens svg{padding:20%}
-body.wide .lens{width:min(calc(var(--pw) - 44px),42vh);height:min(calc(var(--pw) - 44px),42vh)}
+body.wide .lens{width:min(calc(var(--pw) - 44px),40vh);height:min(calc(var(--pw) - 44px),40vh)}
 .lens video{object-fit:cover;transform:scaleX(-1);display:none}
 .lens canvas{image-rendering:pixelated;display:none}
 .lens b{display:flex;align-items:center;justify-content:center;font-size:88px;color:#fff;text-shadow:4px 4px 0 #000;pointer-events:none}
@@ -205,6 +207,8 @@ body.wide .lens{width:min(calc(var(--pw) - 44px),42vh);height:min(calc(var(--pw)
 .cam.live svg,.cam.shot svg{display:none}
 .cam.flash .lens::after{content:"";position:absolute;inset:0;background:#fff;animation:camFlash .45s ease-out forwards}
 @keyframes camFlash{to{opacity:0}}
+.snap{background:#2a1d18;color:var(--ink);border:2px solid #d9b86a;padding:11px 0;width:calc(100% - 12px);font-size:clamp(15px,calc(var(--pw,340px) * .053),18px);font-weight:700}
+.snap:hover{background:#3a2820}
 .camnote{font-size:12px;line-height:1.6;color:#b3a596;word-break:keep-all;text-align:center;min-height:19px}
 /* 대화창 얼굴 — 왼쪽은 말하는 사람, 오른쪽은 찍은 내 얼굴 */
 .faces{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
@@ -246,9 +250,10 @@ body.wide .dialog .faces .who,body.wide .me span{font-size:14px}
         <canvas id="camShot" width="56" height="56" role="img" aria-label="찍은 얼굴"></canvas>
         <b id="camCount" aria-live="assertive"></b>
       </div>
+      <button class="snap" id="snap" type="button">촬영하기</button>
       <div class="camnote" id="camNote" aria-live="polite"></div>
     </div>
-    <button class="doorbtn" id="enter" type="button" aria-label="문 열고 들어가기">
+    <button class="doorbtn" id="enter" type="button" aria-label="입장하기">
       <svg viewBox="0 0 120 168" class="door" aria-hidden="true">
         <rect x="0" y="0" width="120" height="168" fill="#2c2f32"/>
         <rect x="6" y="6" width="108" height="162" fill="#ffd894"/>
@@ -269,7 +274,7 @@ body.wide .dialog .faces .who,body.wide .me span{font-size:14px}
           <rect x="16" y="2" width="44" height="6" fill="#2c2f32"/><rect x="50" y="7" width="14" height="4" fill="#2c2f32"/>
         </g>
       </svg>
-      <span class="doorlabel" id="doorLabel">▶ 문 열고 들어가기</span>
+      <span class="doorlabel">▶ 입장하기</span>
     </button>
     </div>
   </div>
@@ -716,7 +721,7 @@ const writerOpen = () => document.getElementById('writer').classList.contains('o
 const introOpen = () => document.getElementById('intro').style.display !== 'none';
 addEventListener('keydown', e => {
   if (writerOpen()){ if (e.key === 'Escape') closeWriter(); return; }
-  if (introOpen()){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDoor(); } return; }
+  if (introOpen()){ if (e.target.id === 'snap') return; if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); openDoor(); } return; }
   if (choice){
     const d0 = KEYMAP[e.code];
     if (d0){ e.preventDefault(); moveChoice(d0 === 'left' || d0 === 'up' ? -1 : 1); return; }
@@ -1548,7 +1553,7 @@ document.getElementById('shred').onclick = () => {
 /* ───────── 얼굴 찍기 ─────────
    사진은 이 화면의 캔버스에만 그림. 저장도 전송도 하지 않고, 새로 불러오면 사라짐. */
 const cam = document.getElementById('cam'), camVideo = document.getElementById('camVideo'), camShot = document.getElementById('camShot');
-const camCount = document.getElementById('camCount'), camNote = document.getElementById('camNote');
+const camCount = document.getElementById('camCount'), camNote = document.getElementById('camNote'), snap = document.getElementById('snap');
 const CAM_NOTE = '사진은 이 화면에만 쓰이고 저장되지 않아요.';
 let camStream = null, camBusy = false, hasFace = false;
 if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) document.body.classList.add('hascam');   // 카메라를 못 쓰는 곳에선 원래 문 그림
@@ -1569,9 +1574,9 @@ function takeFace(){
   hasFace = true; document.body.classList.add('hasface');
 }
 const wait = ms => new Promise(ok => setTimeout(ok, ms));
-function setDoorLabel(t){ document.getElementById('doorLabel').textContent = '▶ ' + t; document.getElementById('enter').setAttribute('aria-label', t); }
-async function startCam(){   // 첫 화면이 뜨면 바로 켜고, 입장하면 끔
-  camNote.textContent = '카메라를 켜는 중이에요. 사용을 허용해 주세요.';
+async function startCam(){   // 첫 화면이 뜨면 바로 켜고, 문을 열고 들어가면 끔
+  if (camBusy || camStream || opening) return; camBusy = true;
+  snap.textContent = '촬영하기'; camNote.textContent = '카메라를 켜는 중이에요. 사용을 허용해 주세요.';
   try {
     const st = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 } }, audio: false });
     if (opening){ st.getTracks().forEach(t => t.stop()); return; }
@@ -1579,20 +1584,26 @@ async function startCam(){   // 첫 화면이 뜨면 바로 켜고, 입장하면
     st.getTracks().forEach(t => t.addEventListener('ended', () => { if (camStream === st) camFail(); }));   // 도중에 카메라가 빠졌을 때
     await camVideo.play();
     if (!camStream) return;
-    cam.classList.add('live'); camNote.textContent = CAM_NOTE; setDoorLabel('촬영하고 입장하기');
-  } catch (e) { if (!opening) camFail(); }
+    cam.classList.remove('shot', 'flash'); cam.classList.add('live'); camNote.textContent = CAM_NOTE;
+  } catch (e) { if (!opening) camFail(); } finally { camBusy = false; }
 }
-function camFail(){   // 카메라가 없거나 허용하지 않으면 사진 없이 입장
-  stopCam(); setDoorLabel('문 열고 들어가기');
-  camNote.textContent = '카메라를 켤 수 없어 사진 없이 들어갑니다.';
+function camFail(){
+  stopCam(); if (hasFace) cam.classList.add('shot');
+  snap.textContent = '카메라 켜기';
+  camNote.textContent = '카메라를 켤 수 없어요. 그냥 들어가셔도 됩니다.';
 }
-async function shoot(){   // 3·2·1 → 찰칵 → 잠깐 보여 주고 입장
-  camBusy = true; setDoorLabel('화면을 봐 주세요');
-  for (const n of [3,2,1]){ if (!camStream) break; camCount.textContent = n; await wait(800); }
-  camCount.textContent = '';
-  if (camStream){ takeFace(); stopCam(); cam.classList.add('shot', 'flash'); await wait(1000); }
+snap.onclick = async () => {
+  if (camBusy || opening) return;
+  if (!camStream) return startCam();
+  if (cam.classList.contains('shot')){   // 다시 촬영하기 — 켜져 있는 화면으로 바로 돌아감
+    cam.classList.remove('shot', 'flash'); cam.classList.add('live'); snap.textContent = '촬영하기'; return;
+  }
+  camBusy = true;
+  for (const n of [3,2,1]){ camCount.textContent = n; await wait(800); if (!camStream){ camBusy = false; return; } }
+  camCount.textContent = ''; takeFace();
+  cam.classList.remove('live'); cam.classList.add('shot', 'flash'); snap.textContent = '다시 촬영하기'; snap.blur();
   camBusy = false;
-}
+};
 
 /* ───────── 시작 ───────── */
 function enter(){
@@ -1603,10 +1614,8 @@ function enter(){
   else say(LINES.intro, greet);
 }
 let opening = false;
-async function openDoor(){
-  if (opening || camBusy) return;
-  if (cam.classList.contains('live')) await shoot();
-  opening = true; setDoorLabel('문 열고 들어가기');
+function openDoor(){
+  if (opening) return; opening = true;
   stopCam(); document.body.classList.add('opening');
   document.getElementById('enter').classList.add('open');
   document.getElementById('intro').classList.add('leaving');
