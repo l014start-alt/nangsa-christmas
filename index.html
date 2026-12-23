@@ -1233,7 +1233,8 @@ const scv = document.getElementById('scene'), sctx = scv.getContext('2d');
 const sbg = document.createElement('canvas'), sbctx = sbg.getContext('2d');
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
 let SC = null, sceneAt = 0;
-const drift = Array.from({length:150}, (_, i) => ({ x:hash(i,3), y:hash(i,7), v:5+hash(i,11)*9, d:hash(i,13)*6, big:hash(i,17) > .8 }));
+const spread = (i, k) => (i * k + .37) % 1;   // 화면 전체에 고르게 흩뿌림 (hash는 왼쪽으로 몰림)
+const drift = Array.from({length:240}, (_, i) => ({ x:spread(i,.6180339887), y:spread(i,.7548776662), v:5+spread(i,.5698402910)*9, d:spread(i,.3247179572)*6, big:i%5 === 0 }));
 function layoutWide(){
   const vw = innerWidth, vh = innerHeight;
   const st = Math.floor(Math.min(816, (vh - 40) * 816 / 912)), side = (vw - st) / 2;
@@ -1254,7 +1255,7 @@ function drawSceneStatic(){
   const { w, h, L, R } = SC, G = h - 26;   // G = 땅이 시작되는 높이
   g = sbctx; g.setTransform(Z,0,0,Z,0,0); g.imageSmoothingEnabled = false;
   ['#0d1120','#10152a','#141a31','#192038','#20263f','#282c46'].forEach((c, i, a) => r(0, Math.floor(G*i/a.length), w, Math.ceil(G/a.length)+1, c));
-  for (let i=0;i<w/4;i++) r(Math.floor(hash(i,21)*w), Math.floor(hash(i,22)*G*.55), 1, 1, hash(i,23) > .7 ? '#c9cfe4' : '#5d6688');
+  for (let i=0;i<w/4;i++) r(Math.floor(spread(i,.6180339887)*w), Math.floor(spread(i,.7548776662)*G*.55), 1, 1, i%4 === 0 ? '#c9cfe4' : '#5d6688');
   // 먼 건물
   for (let x=-6, i=0; x<w; i++){
     const bw = 18 + Math.floor(hash(i,31)*20), bh = 55 + Math.floor(hash(i,32)*60);
@@ -1265,7 +1266,7 @@ function drawSceneStatic(){
   }
   // 눈 쌓인 인도와 길
   r(0, G, w, 26, '#7c86a2'); r(0, G, w, 2, '#c3cbdd'); r(0, G+10, w, 2, '#565f7c'); r(0, G+12, w, 14, '#333a54');
-  for (let i=0;i<w/3;i++) r(Math.floor(hash(i,41)*w), G+3+Math.floor(hash(i,42)*6), 2+Math.floor(hash(i,43)*4), 1, hash(i,44) > .5 ? '#a9b3ca' : '#69738f');
+  for (let i=0;i<w/3;i++) r(Math.floor(spread(i,.6180339887)*w), G+3+Math.floor(spread(i,.7548776662)*6), 2+Math.floor(hash(i,43)*4), 1, hash(i,44) > .5 ? '#a9b3ca' : '#69738f');
   for (let x=4; x<w; x+=22) r(x, G+18, 11, 1, '#7c86a2');
   // ── 왼쪽: 가게 건물 ──
   const bw = Math.min(146, L-12), bx = L - bw - 4, top = G - 132;
@@ -1344,7 +1345,7 @@ function renderScene(time){
   });
   // 날씨에 맞춰: 눈 오는 날은 펑펑, 비 오는 날은 비, 그 밖엔 몇 송이만
   if (WEATHER.kind === 'rain') drift.forEach(f => { const y = (f.y*h + t*f.v*16) % h; r(Math.round((f.x*w - y*.2 + w) % w), Math.round(y), 1, 4, 'rgba(170,200,230,.45)'); });
-  else drift.slice(0, WEATHER.kind === 'snow' ? 150 : 34).forEach(f => {
+  else drift.slice(0, WEATHER.kind === 'snow' ? 240 : 80).forEach(f => {
     const q = f.big ? 2 : 1; r(Math.round((f.x*w + Math.sin(t*.6 + f.d)*5 + w) % w), Math.round((f.y*h + t*f.v) % h), q, q, 'rgba(240,244,252,.8)');
   });
 }
