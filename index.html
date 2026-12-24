@@ -203,7 +203,7 @@ body.wide .lens{width:min(calc(var(--pw) - 44px),40vh);height:min(calc(var(--pw)
 .lens canvas{display:none}
 .lens b{display:flex;align-items:center;justify-content:center;font-size:88px;color:#fff;text-shadow:4px 4px 0 #000;pointer-events:none}
 .cam.live .lens,.cam.shot .lens{border-color:#d9b86a}
-.cam.live video,.cam.shot #camShot,.cam.live.xmas #camLive{display:block}
+.cam.live video,.cam.shot canvas{display:block}
 .cam.live svg,.cam.shot svg{display:none}
 .cam.flash .lens::after{content:"";position:absolute;inset:0;background:#fff;animation:camFlash .45s ease-out forwards}
 @keyframes camFlash{to{opacity:0}}
@@ -248,7 +248,6 @@ body.wide .dialog .faces .who,body.wide .me span{font-size:14px}
           <path fill="#ffe2a0" d="M24 12h2v2h-2z"/><path fill="#b04a35" d="M6 12h3v2H6z"/>
         </svg>
         <video id="camVideo" playsinline muted></video>
-        <canvas id="camLive" width="480" height="480" aria-hidden="true"></canvas>
         <canvas id="camShot" width="480" height="480" role="img" aria-label="찍은 얼굴"></canvas>
         <b id="camCount" aria-live="assertive"></b>
       </div>
@@ -1563,90 +1562,13 @@ if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) document.body
 camNote.textContent = CAM_NOTE;
 function stopCam(){
   if (camStream) camStream.getTracks().forEach(t => t.stop());
-  camStream = null; camVideo.srcObject = null; cam.classList.remove('live', 'xmas'); camCount.textContent = '';
-}
-/* ── 크리스마스 배경 ── 사람만 남기고 뒤를 그림으로. 이 기기 안에서만 계산하고 아무 데도 보내지 않음.
-   도구 = vendor/mediapipe (사용 통계 전송은 꺼 둠). 못 불러오면 원래 카메라 화면 그대로 씀. 넓은 화면에서만. */
-const camLive = document.getElementById('camLive'), MP = 'vendor/mediapipe/', XN = 120;
-const canvasOf = n => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
-const xSrc = canvasOf(256), xMask = canvasOf(256), xMan = canvasOf(480), xBg = canvasOf(XN);
-let segmenter = null, segLoading = null, xPrev = null, xAt = 0;
-function drawMirror(c, n){
-  const vw = camVideo.videoWidth, vh = camVideo.videoHeight, q = Math.min(vw, vh);
-  c.setTransform(-1,0,0,1,n,0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
-  c.drawImage(camVideo, (vw-q)/2, (vh-q)/2, q, q, 0, 0, n, n); c.setTransform(1,0,0,1,0,0);
-}
-function loadSegmenter(){
-  if (!document.body.classList.contains('wide')) return Promise.resolve(null);
-  return segLoading = segLoading || (async () => {
-    const { ImageSegmenter } = await import('./' + MP + 'vision_bundle.mjs');
-    return ImageSegmenter.createFromOptions(
-      { wasmLoaderPath: MP + 'vision_wasm_internal.js', wasmBinaryPath: MP + 'vision_wasm_internal.wasm' },
-      { baseOptions: { modelAssetPath: MP + 'selfie_segmenter.tflite', delegate: 'CPU' }, runningMode: 'VIDEO', outputConfidenceMasks: true, outputCategoryMask: false });
-  })().catch(() => null);
-}
-(function drawXmas(){   // 120칸 픽셀 그림: 벽난로 있는 방, 눈 오는 창, 양옆 트리
-  const keep = g; g = xBg.getContext('2d');
-  r(0, 0, XN, XN, '#5a2f24');
-  for (let x=0;x<XN;x+=10){ r(x, 0, 1, 92, '#4b261d'); r(x+1, 0, 1, 92, '#6a392b'); }
-  r(0, 88, XN, 4, '#3a1d16'); r(0, 88, XN, 1, '#7d4a36');
-  r(0, 92, XN, 28, '#6b4530'); for (let y=96;y<XN;y+=6) r(0, y, XN, 1, '#573624');
-  // 창
-  r(33, 14, 54, 52, '#e9dcc0'); r(35, 16, 50, 48, '#14203c'); r(35, 40, 50, 24, '#1c2b4c');
-  for (let i=0;i<7;i++){ const x = 36+i*7, h = 6+(i*5)%9; r(x, 60-h, 6, h+4, '#101a31'); r(x, 60-h, 6, 1, '#dfe5f0'); r(x+2, 62-h, 1, 2, '#ffd98a'); }
-  r(35, 61, 50, 3, '#dfe5f0'); r(31, 66, 58, 3, '#f3eee4'); r(31, 65, 58, 1, '#ffffff');
-  // 트리 둘
-  const tree = (cx, base, k) => {
-    r(cx-3, base-6, 6, 8, '#4a2e1c'); r(cx-6, base+1, 12, 7, '#a33a2c'); r(cx-6, base+1, 12, 1, '#d9b86a');
-    for (let t=0;t<4;t++) for (let i=0;i<14*k;i++){ const y = base-6-t*11*k-i, hw = Math.max(1, Math.round((17-t*3.4)*k*(1-i/(17*k)))); r(cx-hw, y, hw*2, 1, i%4 ? '#2f6b45' : '#3f8557'); if (i < 1) r(cx-hw, y, hw*2, 1, '#214e33'); }
-    for (let i=0;i<9;i++){ const t = i%4, y = Math.round(base-9-t*11*k-(i%3)*3), x = Math.round(cx+Math.sin(i*2.4)*(12-t*2.6)*k); r(x, y, 2, 2, ['#c8443a','#e0b84a','#f3eee4'][i%3]); }
-    const top = Math.round(base-6-3*11*k-14*k); r(cx-1, top-4, 2, 6, '#ffd36b'); r(cx-3, top-2, 6, 2, '#ffd36b');
-  };
-  tree(15, 100, 1.25); tree(105, 100, 1.25);
-  // 선물
-  [[27,104,12,10,'#a33a2c','#f3eee4'],[82,105,11,9,'#3d6b8a','#ffd36b'],[92,110,10,8,'#c9a03e','#a33a2c']].forEach(([x,y,w,h,c,b]) => { r(x,y,w,h,c); r(x,y,w,1,'rgba(255,255,255,.25)'); r(x+(w>>1)-1,y,2,h,b); r(x+(w>>1)-3,y-2,2,2,b); r(x+(w>>1)+1,y-2,2,2,b); });
-  // 위쪽 솔가지
-  for (let x=0;x<XN;x++){ const y = 3 + Math.round(5*Math.abs(Math.sin(x*Math.PI/40))); r(x, y-1, 1, 5+(x*7)%3, x%3 ? '#2f6b45' : '#3f8557'); }
-  [0,40,80,119].forEach(x => { r(x-3, 2, 3, 4, '#c8443a'); r(x+1, 2, 3, 4, '#c8443a'); r(x-1, 3, 2, 3, '#e8705f'); r(x-2, 6, 2, 4, '#a33a2c'); r(x+1, 6, 2, 4, '#a33a2c'); });
-  g = keep;
-})();
-function paintXmas(c, t){   // 배경 + 반짝이는 전구 + 창밖 눈
-  c.imageSmoothingEnabled = false; c.globalCompositeOperation = 'source-over'; c.drawImage(xBg, 0, 0, 480, 480);
-  const keep = g; g = c; c.setTransform(4,0,0,4,0,0);
-  for (let i=0;i<34;i++){ const x = 36 + spread(i,.6180339887)*48, y = 16 + (spread(i,.7548776662)*45 + t*(3+i%4)) % 45; r(Math.round(x), Math.round(y), 1, 1, 'rgba(255,255,255,.9)'); }
-  r(59, 16, 2, 48, '#e9dcc0'); r(35, 38, 50, 2, '#e9dcc0');
-  for (let i=0;i<15;i++){ const x = 4+i*8, y = 8 + Math.round(5*Math.abs(Math.sin(x*Math.PI/40))), on = Math.sin(t*2.2 + i*1.9) > -.3, col = ['#ffd36b','#ff7a66','#8fd19a','#9cc7ff'][i%4];
-    if (on){ c.globalAlpha = .25; r(x-2, y-2, 6, 6, col); c.globalAlpha = 1; } r(x, y, 2, 2, on ? col : '#5b4a3c'); }
-  [15,105].forEach((cx, k) => { for (let i=0;i<10;i++) if (Math.sin(t*2.6 + i*2.1 + k) > 0) r(Math.round(cx+Math.sin(i*1.7)*(13-(i%4)*3)), 92-(i%4)*13-(i%3)*3, 1, 1, '#fff1b8'); });
-  c.setTransform(1,0,0,1,0,0); g = keep;
-}
-function xmasFrame(now){
-  if (!camStream || !segmenter) return;
-  requestAnimationFrame(xmasFrame);
-  if (cam.classList.contains('shot') || now - xAt < 38 || camVideo.readyState < 2) return;
-  xAt = now;
-  try {
-    drawMirror(xSrc.getContext('2d'), 256);
-    const res = segmenter.segmentForVideo(xSrc, now), mask = res.confidenceMasks[res.confidenceMasks.length-1], m = mask.getAsFloat32Array();
-    const mw = mask.width, mh = mask.height;
-    if (xMask.width !== mw || xMask.height !== mh){ xMask.width = mw; xMask.height = mh; xPrev = null; }
-    const mc = xMask.getContext('2d'), im = mc.createImageData(mw, mh);
-    if (!xPrev || xPrev.length !== m.length) xPrev = Float32Array.from(m);
-    for (let i=0;i<m.length;i++){   // 앞 장면과 섞어 가장자리 떨림을 줄임
-      const v = xPrev[i] = xPrev[i]*.4 + m[i]*.6, e = Math.min(1, Math.max(0, (v-.35)/.4));
-      im.data[i*4+3] = e*e*(3-2*e)*255;
-    }
-    res.close(); mc.putImageData(im, 0, 0);
-    const pc = xMan.getContext('2d'); pc.globalCompositeOperation = 'source-over'; pc.clearRect(0,0,480,480); drawMirror(pc, 480);
-    pc.globalCompositeOperation = 'destination-in'; pc.drawImage(xMask, 0, 0, 480, 480); pc.globalCompositeOperation = 'source-over';
-    const lc = camLive.getContext('2d'); paintXmas(lc, calm.matches ? 0 : now/1000); lc.imageSmoothingEnabled = true; lc.drawImage(xMan, 0, 0);
-    cam.classList.add('xmas');
-  } catch (e) { segmenter = null; cam.classList.remove('xmas'); }   // 문제가 생기면 원래 카메라로
+  camStream = null; camVideo.srcObject = null; cam.classList.remove('live'); camCount.textContent = '';
 }
 function takeFace(){
+  const vw = camVideo.videoWidth, vh = camVideo.videoHeight, q = Math.min(vw, vh);   // 카메라 화면에 보이던 그대로
   const c = camShot.getContext('2d'), n = camShot.width;
-  if (cam.classList.contains('xmas')) c.drawImage(camLive, 0, 0);   // 보이던 그대로(크리스마스 배경 포함)
-  else drawMirror(c, n);
+  c.setTransform(-1,0,0,1,n,0); c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
+  c.drawImage(camVideo, (vw-q)/2, (vh-q)/2, q, q, 0, 0, n, n); c.setTransform(1,0,0,1,0,0);
   document.getElementById('meFace').getContext('2d').drawImage(camShot, 0, 0);
   hasFace = true; document.body.classList.add('hasface');
 }
@@ -1662,12 +1584,6 @@ async function startCam(){   // 첫 화면이 뜨면 바로 켜고, 문을 열�
     await camVideo.play();
     if (!camStream) return;
     cam.classList.remove('shot', 'flash'); cam.classList.add('live'); camNote.textContent = CAM_NOTE;
-    if (document.body.classList.contains('wide')) camNote.textContent = '크리스마스 배경을 준비하고 있어요.';
-    loadSegmenter().then(sg => {
-      if (camStream !== st) return;
-      camNote.textContent = CAM_NOTE; xPrev = null;
-      if (sg){ segmenter = sg; requestAnimationFrame(xmasFrame); }
-    });
   } catch (e) { if (!opening) camFail(); } finally { camBusy = false; }
 }
 function camFail(){
@@ -1705,7 +1621,6 @@ function openDoor(){
   setTimeout(enter, 1350);
 }
 document.getElementById('enter').onclick = openDoor;
-layoutWide();   // 넓은 화면인지 먼저 정하고 카메라를 켬
 if (document.body.classList.contains('hascam')) startCam();
 // 처음 화면으로 — 진행은 저장하지 않으니 새로 불러오면 처음부터
 document.getElementById('home').onclick = document.getElementById('home2').onclick = () => { location.reload(); };
